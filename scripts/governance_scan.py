@@ -12,14 +12,16 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from urllib.parse import urlencode
 
 
-BUNDLE_ENDPOINT = "/iac-gen/v1/policy-bundle?target=resource-config&format=opa-bundle"
+BUNDLE_ENDPOINT = "/iac-gen/v1/policy-bundle"
 RUNS_DIRECTORY = Path(".stackgen") / "governance-policy-scan-runs"
 
 
-def download_bundle(destination, workspace):
-    command = ["stackgen", "api", f"--workspace={workspace}", BUNDLE_ENDPOINT]
+def download_bundle(destination, workspace, target):
+    query = urlencode({"target": target, "format": "opa-bundle"})
+    command = ["stackgen", "api", f"--workspace={workspace}", f"{BUNDLE_ENDPOINT}?{query}"]
     with destination.open("wb") as bundle:
         result = subprocess.run(command, stdout=bundle, timeout=60)
     if result.returncode:
@@ -137,6 +139,7 @@ def save_reports(root, scratch, summary):
 def main():
     parser = argparse.ArgumentParser(description="Scan Terraform with StackGen workspace governance policies.")
     parser.add_argument("--workspace", required=True, help="StackGen workspace ID to scan against")
+    parser.add_argument("--target", default="resource-config", help="Policy bundle target (default: %(default)s)")
     parser.add_argument("path", type=Path, help="Terraform directory relative to the repository root")
     args = parser.parse_args()
     try:
@@ -153,7 +156,7 @@ def main():
 
         with tempfile.TemporaryDirectory(prefix="stackgen-governance-") as directory:
             scratch = Path(directory)
-            download_bundle(scratch / "bundle.tar.gz", workspace)
+            download_bundle(scratch / "bundle.tar.gz", workspace, args.target)
             exit_code, report = scan_terraform(source, scratch)
             summary = render_summary(report, "Terraform (.tf files)", source.relative_to(root), workspace, exit_code)
             run = save_reports(root, scratch, summary)
