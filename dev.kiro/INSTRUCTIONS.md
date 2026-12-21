@@ -1,6 +1,6 @@
 # StackGen governance scan
 
-Scan infrastructure as code against StackGen governance policies to catch potential violations and adhere to your organization's IaC standards. This version scans Terraform configuration.
+Scan infrastructure as code against StackGen governance policies to catch potential violations and adhere to your organization's IaC standards. This Power scans Terraform configuration, Helm charts, and Kubernetes manifests.
 
 ## 1. Ask Kiro to scan your repository
 
@@ -23,6 +23,8 @@ brew install stackgenhq/stackgen/stackgen360guard
 
 If Homebrew isn’t available, Kiro tells you which binaries to install.
 
+Helm chart scans also require `helm`. On systems with Homebrew, Kiro can offer to install it with `brew install helm`. Scanning Kubernetes YAML directly does not require Helm.
+
 ## 3. Sign in to StackGen
 
 Kiro checks your CLI session with `stackgen whoami`. If you need to sign in, Kiro must have a StackGen server URL: `stackgen login` fails if it has no URL to connect to. Kiro uses the URL already configured in the CLI or asks you for it, then always passes it explicitly with `--url`:
@@ -35,6 +37,6 @@ Complete the browser sign-in if prompted. Kiro checks the session again with `st
 
 ## 4. Read the scan results
 
-Kiro uses the `terraform-policy-scanner` skill to download the selected workspace’s policy bundle through the CLI and scan your Terraform files locally. It summarizes the policies evaluated, resources scanned, and violations found. Any failed or skipped scans are reported separately.
+Kiro uses `terraform-policy-scanner` for `tf` scans and `helm-policy-scanner` for `k8s` scans. Both download the selected workspace’s policy bundle through the CLI and scan locally. Kiro summarizes the policies evaluated, resources scanned, and violations found. Any failed or skipped scans are reported separately.
 
 Each completed scan saves a JSON report and a Markdown summary under `.stackgen/governance-policy-scan-runs/<run-id>/`, where the ID is a UTC timestamp followed by a six-digit number. The summary identifies the scan type. Kiro links to both files, whether or not the scan found violations. The reports are local and ignored by Git.

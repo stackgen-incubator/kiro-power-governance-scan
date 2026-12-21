@@ -11,6 +11,8 @@ brew install stackgenhq/stackgen/stackgen
 brew install stackgenhq/stackgen/stackgen360guard
 ```
 
+For Helm chart scans, also check for `helm` on `PATH`. If it’s missing, offer `brew install helm` where Homebrew is available. Kubernetes YAML can be scanned without Helm.
+
 ## Sign in to StackGen
 
 Check the CLI session with `stackgen whoami`. If sign-in is needed, use the server URL already configured in the CLI or ask the user for it. Login fails when no server URL is available, so always pass `--url` explicitly:
