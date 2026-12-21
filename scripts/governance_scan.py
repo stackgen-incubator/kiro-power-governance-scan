@@ -15,6 +15,7 @@ import tempfile
 
 
 BUNDLE_ENDPOINT = "/iac-gen/v1/policy-bundle?target=resource-config&format=opa-bundle"
+RUNS_DIRECTORY = Path(".stackgen") / "governance-policy-scan-runs"
 
 
 def download_bundle(destination, workspace):
@@ -55,12 +56,13 @@ def markdown_text(value):
     return re.sub(r"([\\`*_\[\]<>])", r"\\\1", " ".join(str(value).splitlines()))
 
 
-def render_summary(report, source, workspace, exit_code):
+def render_summary(report, scan_type, source, workspace, exit_code):
     summary = report["summary"]
     status = "Findings at high severity or above" if exit_code else "No findings at high severity or above"
     lines = [
         "# StackGen governance scan",
         "",
+        f"- Scan type: {markdown_text(scan_type)}",
         f"- Scan path: {markdown_text(source)}",
         f"- Workspace: {markdown_text(workspace)}",
         f"- Result: {status}",
@@ -95,9 +97,9 @@ def render_summary(report, source, workspace, exit_code):
 
 
 def save_reports(root, scratch, summary):
-    runs = root / ".stackgen" / "runs"
+    runs = root / RUNS_DIRECTORY
     if runs.resolve() != runs:
-        raise ValueError("The .stackgen/runs directory must not resolve through a symlink.")
+        raise ValueError(f"The {RUNS_DIRECTORY} directory must not resolve through a symlink.")
     runs.mkdir(parents=True, exist_ok=True)
 
     # Publish a complete ignore file without replacing one the user already has.
@@ -123,7 +125,7 @@ def save_reports(root, scratch, summary):
     try:
         ignored = subprocess.run(["git", "check-ignore", "--quiet", "--", f"{run.relative_to(root)}/"], cwd=root)
         if ignored.returncode:
-            raise ValueError(f"Git is not ignoring {run.relative_to(root)}/. Exclude .stackgen/runs/ before scanning.")
+            raise ValueError(f"Git is not ignoring {run.relative_to(root)}/. Exclude {RUNS_DIRECTORY}/ before scanning.")
         shutil.copyfile(scratch / "scan.json", run / "report.json")
         (run / "summary.md").write_text(summary, encoding="utf-8")
     except (OSError, ValueError, KeyboardInterrupt):
@@ -153,7 +155,7 @@ def main():
             scratch = Path(directory)
             download_bundle(scratch / "bundle.tar.gz", workspace)
             exit_code, report = scan_terraform(source, scratch)
-            summary = render_summary(report, source.relative_to(root), workspace, exit_code)
+            summary = render_summary(report, "Terraform (.tf files)", source.relative_to(root), workspace, exit_code)
             run = save_reports(root, scratch, summary)
             print(json.dumps(report, indent=2))
             print(f"JSON report: {run / 'report.json'}", file=sys.stderr)

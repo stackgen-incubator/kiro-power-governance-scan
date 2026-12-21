@@ -37,4 +37,4 @@ Complete the browser sign-in if prompted. Kiro checks the session again with `st
 
 Kiro uses the `terraform-policy-scanner` skill to download the selected workspace’s policy bundle through the CLI and scan your Terraform files locally. It summarizes the policies evaluated, resources scanned, and violations found. Any failed or skipped scans are reported separately.
 
-Each completed scan saves a JSON report and a Markdown summary under `.stackgen/runs/<run-id>/`, where the ID is a UTC timestamp followed by a six-digit number. Kiro links to both files, whether or not the scan found violations. The reports are local and ignored by Git.
+Each completed scan saves a JSON report and a Markdown summary under `.stackgen/governance-policy-scan-runs/<run-id>/`, where the ID is a UTC timestamp followed by a six-digit number. The summary identifies the scan type. Kiro links to both files, whether or not the scan found violations. The reports are local and ignored by Git.
