@@ -160,7 +160,7 @@ def save_reports(root, scratch, summary):
 def main():
     parser = argparse.ArgumentParser(description="Scan IaC with StackGen workspace governance policies.")
     parser.add_argument("--workspace", required=True, help="StackGen workspace ID to scan against")
-    parser.add_argument("--target", default="resource-config", help="Policy bundle target (default: %(default)s)")
+    parser.add_argument("--target", help="Override the policy bundle target (defaults: resource-config for tf, kubernetes-manifest for k8s)")
     parser.add_argument("--type", choices=("tf", "k8s"), default="tf", help="Scan type (default: %(default)s)")
     parser.add_argument(
         "--required-resource-types",
@@ -186,6 +186,9 @@ def main():
         with tempfile.TemporaryDirectory(prefix="stackgen-governance-") as directory:
             scratch = Path(directory)
             bundle_path = scratch / "bundle.tar.gz"
+            target = args.target
+            if target is None:
+                target = "kubernetes-manifest" if args.type == "k8s" else "resource-config"
             scan_source = source
             input_type = "terraform-hcl"
             scan_type = "Terraform (.tf files)"
@@ -204,7 +207,7 @@ def main():
                         raise ValueError("Specify at least one required Kubernetes resource type.")
                 elif charts:
                     required_types = {DEFAULT_HELM_RESOURCE_TYPE}
-            download_bundle(bundle_path, workspace, args.target)
+            download_bundle(bundle_path, workspace, target)
             if args.type == "k8s":
                 validate_kubernetes_bundle(bundle_path, required_types)
             exit_code, report = scan_policies(scan_source, input_type, scratch)

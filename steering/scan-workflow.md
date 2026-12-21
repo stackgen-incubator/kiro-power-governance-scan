@@ -15,7 +15,7 @@ python3 "/path/to/installed/power/scripts/governance_scan.py" --workspace "<work
 python3 "/path/to/installed/power/scripts/governance_scan.py" --type k8s --workspace "<workspace-id>" -- "path/to/helm-or-manifests"
 ```
 
-The runner downloads the workspace’s policy bundle through the CLI. The bundle target defaults to `resource-config`. Terraform scans evaluate source files. Helm scans lint and render charts locally before scanning the resulting manifests. A plain Kubernetes YAML file or directory of manifests is scanned directly. For Helm, the runner requires a `k8s/apps/v1/Deployment` policy by default; use `--required-resource-types` to specify other required types.
+The runner downloads the workspace’s policy bundle through the CLI. The default API target is `resource-config` for Terraform and `kubernetes-manifest` for Helm and Kubernetes manifests. Terraform scans evaluate source files. Helm scans lint and render charts locally before scanning the resulting manifests. A plain Kubernetes YAML file or directory of manifests is scanned directly. For Helm, the runner requires a `k8s/apps/v1/Deployment` policy by default; use `--required-resource-types` to specify other required types.
 
 ## Read and share the results
 
